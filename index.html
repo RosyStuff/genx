@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PassGenX / KeyGenX</title>
+    <style>
+        :root { --neon: #00ff41; --bg: #050505; }
+        body { background: var(--bg); color: var(--neon); font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { border: 2px solid var(--neon); padding: 2rem; width: 420px; background: #000; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { cursor: pointer; padding: 10px; border: 1px solid var(--neon); flex: 1; text-align: center; text-transform: uppercase; font-weight: bold; }
+        .tab.active { background: var(--neon); color: #000; }
+        .row { margin: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; font-size: 0.8rem; }
+        input[type="number"], input[type="text"], select { background: #000; color: var(--neon); border: 1px solid var(--neon); padding: 5px; width: 120px; }
+        textarea { width: 100%; box-sizing: border-box; background: #000; border: 2px solid var(--neon); color: #fff; padding: 15px; margin: 15px 0; height: 120px; resize: none; }
+        button { width: 100%; padding: 15px; background: var(--neon); color: #000; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        button:hover { background: #fff; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tabs">
+        <div id="tab-pass" class="tab active" onclick="setMode('pass')">PassGenX</div>
+        <div id="tab-key" class="tab" onclick="setMode('key')">KeyGenX</div>
+    </div>
+
+    <!-- PassGenX UI -->
+    <div id="ui-pass">
+        <div class="row">Length: <input type="number" id="len" value="20"></div>
+        <div class="row">Qty: <input type="number" id="qty" value="1"></div>
+        <div class="options">
+            <label><input type="checkbox" id="up" checked> A-Z</label>
+            <label><input type="checkbox" id="lo" checked> a-z</label>
+            <label><input type="checkbox" id="nu" checked> 0-9</label>
+            <label><input type="checkbox" id="sy" checked> Symbols</label>
+        </div>
+    </div>
+
+    <!-- KeyGenX UI -->
+    <div id="ui-key" style="display:none;">
+        <div class="row">Pattern: <input type="text" id="fmt" value="XXXX-XXXX-XXXX"></div>
+        <div class="row">Char Set: <select id="kset">
+            <option value="alphanum">Alphanumeric</option>
+            <option value="hex">Hex (0-F)</option>
+            <option value="num">Numbers Only</option>
+        </select></div>
+        <p style="font-size:0.7rem; color:#666;">'X' = Random Char</p>
+    </div>
+
+    <textarea id="output" readonly></textarea>
+    <button onclick="generate()">GENERATE</button>
+</div>
+
+<script>
+    let mode = 'pass';
+    function setMode(m) {
+        mode = m;
+        document.getElementById('tab-pass').classList.toggle('active', m === 'pass');
+        document.getElementById('tab-key').classList.toggle('active', m === 'key');
+        document.getElementById('ui-pass').style.display = m === 'pass' ? 'block' : 'none';
+        document.getElementById('ui-key').style.display = m === 'key' ? 'block' : 'none';
+    }
+
+    function generate() {
+        let out = "";
+        if (mode === 'pass') {
+            const len = document.getElementById('len').value;
+            const qty = document.getElementById('qty').value;
+            let charset = "";
+            if(document.getElementById('up').checked) charset += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            if(document.getElementById('lo').checked) charset += "abcdefghijklmnopqrstuvwxyz";
+            if(document.getElementById('nu').checked) charset += "0123456789";
+            if(document.getElementById('sy').checked) charset += "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+            
+            for(let q=0; q<qty; q++) {
+                let p = "";
+                for(let i=0; i<len; i++) p += charset.charAt(Math.floor(Math.random() * charset.length));
+                out += p + "\n";
+            }
+        } else {
+            const fmt = document.getElementById('fmt').value;
+            const setType = document.getElementById('kset').value;
+            const sets = {
+                alphanum: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+                hex: "0123456789ABCDEF",
+                num: "0123456789"
+            };
+            const chars = sets[setType];
+            for(let q=0; q<5; q++) {
+                out += fmt.split('').map(c => c === 'X' ? chars[Math.floor(Math.random()*chars.length)] : c).join('') + "\n";
+            }
+        }
+        document.getElementById('output').value = out || "Error: No options selected.";
+    }
+</script>
+</body>
+</html>
